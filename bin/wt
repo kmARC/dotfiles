@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Create a git worktree for BRANCH and open it in a new tmux window.
+#
+# Usage: wt [--track] <branch>
+#
+# The worktree lands beside the repo under ../<prefix>-<branch>, where <prefix>
+# is the current directory name before the first hyphen. By default the local
+# branch tracks origin/$USER-<branch>; --track instead creates it from origin/<branch>.
+
+set -euo pipefail
+
+usage() {
+  printf 'Usage: wt [--track] <branch>\n' >&2
+  exit 2
+}
+
+track_remote=false
+case "${1-}" in
+  --track) track_remote=true; shift ;;
+  -h|--help) printf 'Usage: wt [--track] <branch>\n'; exit 0 ;;
+esac
+[[ $# == 1 ]] || usage
+branch=$1
+git check-ref-format "refs/heads/$branch" >/dev/null || {
+  printf 'Invalid branch name: %s\n' "$branch" >&2
+  exit 2
+}
+
+# Repo-family prefix: basename of cwd, truncated at the first hyphen.
+prefix=$(basename "$(readlink -f .)" | cut -d- -f1)
+
+# Keep worktrees as siblings; encode separators without colliding with literal percent signs.
+worktree_branch=${branch//%/%25}
+worktree_branch=${worktree_branch//\//%2F}
+worktree_dir="$(readlink -f ..)/${prefix}-${worktree_branch}"
+
+if [[ $track_remote == true ]]; then
+  git fetch origin
+  git worktree add --track -b "$branch" "$worktree_dir" "origin/$branch"
+else
+  git worktree add "$worktree_dir" -b "$branch"
+  git config "branch.${branch}.remote" "origin"
+  git config "branch.${branch}.merge" "refs/heads/${USER}-${branch}"
+fi
+
+symlinked_files=(
+  .envrc
+  .env
+  AGENTS.md
+)
+
+( cd "$worktree_dir"; for f in "${symlinked_files[@]}"; do ln -s "../$prefix/$f" "$f"; done; )
+
+# Open a new tmux window rooted at the worktree.  Works whether or not the
+# current pane is inside a session; fails fast if tmux is not running.
+tmux new-window -c "$worktree_dir" -n "$branch"
+

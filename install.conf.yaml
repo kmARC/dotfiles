@@ -31,8 +31,6 @@
       path: config/alacritty/alacritty.light.toml
     $XDG_CONFIG_HOME/bpython/config:
       path: config/bpython/config
-    $XDG_CONFIG_HOME/clight.conf:
-      path: config/clight.conf
     $XDG_CONFIG_HOME/chrome-flags.conf:
       path: config/chromium-flags.conf
     $XDG_CONFIG_HOME/microsoft-edge-stable-flags.conf:
@@ -69,6 +67,8 @@
       path: config/mopidy/mopidy.conf
     $XDG_CONFIG_HOME/matterhorn/theme.ini:
       path: config/matterhorn/theme.ini
+    $XDG_CONFIG_HOME/nono/profiles:
+      path: config/nono/profiles
     $XDG_CONFIG_HOME/mako:
       path: config/mako
     $XDG_CONFIG_HOME/mpv:
@@ -81,8 +81,6 @@
       path: config/ranger/rc.conf
     $XDG_CONFIG_HOME/readline/inputrc:
       path: config/readline/inputrc
-    $XDG_CONFIG_HOME/gammastep:
-      path: config/gammastep
     $XDG_CONFIG_HOME/rofi:
       path: config/rofi
     $XDG_CONFIG_HOME/sway/config:
@@ -117,8 +115,6 @@
       path: local/share/terminfo
     $XDG_CONFIG_HOME/tmux/tmux.conf:
       path: config/tmux/tmux.conf
-    $XDG_CONFIG_HOME/tmux/fix-ssh.sh:
-      path: config/tmux/fix-ssh.sh
     $XDG_CONFIG_HOME/tmux/plugins/tpm:
       path: tmux/plugins/tpm  # submodule
     $HOME/.ctags.d/config.ctags:
@@ -140,7 +136,6 @@
       path: vim
 
     # Top levels
-    $HOME/.aider.conf.yml:
     $HOME/.liquidpromptrc:
     $HOME/.mailcap:
     $HOME/.muttrc:

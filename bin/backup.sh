@@ -38,7 +38,7 @@ check() {
 }
 
 backup() {
-  if ! acpi -a | grep -q 'on-line'; then
+  if ! grep -q 'on-line' < <(acpi -a); then
       >&2 echo "Running on battery. Checking last backup..."
 
       local last
@@ -160,7 +160,7 @@ sync_to_cloud() {
   echo "======"
   echo "    Syncing to $RCLONE_REMOTE : '$S3_BUCKET'"
   echo "======"
-  if type -t rclone >/dev/null && rclone listremotes | grep -q "$RCLONE_REMOTE"; then
+  if type -t rclone >/dev/null && grep -q "$RCLONE_REMOTE" < <(rclone listremotes); then
     rclone sync -P "$DEST" "$RCLONE_REMOTE:$S3_BUCKET"
   elif type -t aws >/dev/null; then
     aws --profile "$RCLONE_REMOTE" s3 sync "$DEST" "s3://$S3_BUCKET"
@@ -226,7 +226,8 @@ EXCLUDE_LARGERTHAN="${EXCLUDE_LARGERTHAN:-1G}"
 SYNC=${SYNC:-false}
 FORCE=${FORCE:-false}
 # Defaults
-export PATTERN_FILE=$(mktemp /tmp/backup.pattern.XXXXX.lst)
+PATTERN_FILE=$(mktemp /tmp/backup.pattern.XXXXX.lst)
+export PATTERN_FILE
 LOCK_FILE="/tmp/backup.lock"
 
 # Check if all configuration needed is properly set

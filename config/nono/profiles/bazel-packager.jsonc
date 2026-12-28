@@ -1,0 +1,16 @@
+{
+  "extends": [
+    "pi-local",
+    "bazel",
+    "docker",
+    "git"
+  ],
+  "meta": {
+    "name": "bazel-packager"
+  },
+  "filesystem": {
+    "read": [
+      "/tmp"
+    ]
+  }
+}

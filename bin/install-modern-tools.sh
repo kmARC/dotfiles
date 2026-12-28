@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# URL vars are read indirectly via ${!_url_var} in _install_from_archive
+# shellcheck disable=SC2034
 
 set -Eeuo pipefail
 

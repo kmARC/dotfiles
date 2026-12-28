@@ -1,0 +1,216 @@
+{
+  "extends": [
+    "nolabs-ai/pi",
+    "git",
+    "pi-web-access"
+  ],
+  "meta": {
+    "name": "pi-local",
+    "version": "",
+    "description": null,
+    "author": null
+  },
+  "security": {
+    "signal_mode": null,
+    "process_info_mode": null,
+    "ipc_mode": null,
+    "capability_elevation": null,
+    "approval_backends": {},
+    "approval_defaults": null,
+    "wsl2_proxy_policy": null
+  },
+  "groups": {
+    "include": [],
+    "exclude": []
+  },
+  "commands": {
+    "allow": [],
+    "deny": []
+  },
+  "environment": {
+    "set_vars": {
+      // Use OSC52 clipboard. Otherwise X11 / Wayland socket access needed which enables fake inputs
+      "PI_CLIPBOARD_OSC52": "1",
+      "PI_CODING_AGENT_DIR": "~/.pi-nono",
+      "TMPDIR": "~/.pi-nono/tmp"
+    }
+  },
+  "filesystem": {
+    "allow": [
+      "~/.pi-nono",
+      "~/.local/share/rtk"
+    ],
+    "read": [
+      "~/.local/share/npm/lib/node_modules/@earendil-works/pi-coding-agent",
+
+      // MCP clients
+     "~/.local/share/npm/lib/node_modules/@upstash/context7-mcp",
+     "~/.local/share/npm/lib/node_modules/@zereight/mcp-gitlab",
+     "~/.local/share/npm/lib/node_modules/chrome-devtools-mcp"
+    ],
+    "write": [],
+    "allow_file": [],
+    "read_file": [
+      "~/.local/share/cargo/bin/rtk",
+      "~/.local/share/npm/bin/pi",
+      "~/.pi-nono/auth.json",
+      "~/.pi-nono/settings.json"
+    ],
+    "write_file": [],
+    "unix_socket": [],
+    "unix_socket_bind": [],
+    "unix_socket_dir": [],
+    "unix_socket_dir_bind": [],
+    "unix_socket_subtree": [],
+    "unix_socket_subtree_bind": [],
+    "deny": [],
+    "bypass_protection": [],
+    "suppress_save_prompt": []
+  },
+  "network": {
+    "block": false,
+    "allow_http2": false,
+    "allow_domain": [
+      // MCP servers
+      "context7.com",
+      "gitlab.com",
+      "api.githubcopilot.com"
+    ],
+    "deny_domain": [],
+    "credentials": [
+      "mcp_context7",
+      "mcp_github",
+      "mcp_gitlab",
+      "opencode_go"
+    ],
+    "open_port": [],
+    "open_port_range": [],
+    "listen_port": [],
+    "listen_port_range": [],
+    "connect_port": [],
+    "no_proxy": [],
+    "custom_credentials": {
+      "mcp_gitlab": {
+        "upstream": "https://gitlab.com/api/v4",
+        "credential_key": "mcp_gitlab",
+        "redeem_phantoms": [],
+        "auth": null,
+        "inject_mode": "header",
+        "inject_header": "Authorization",
+        "credential_format": "Bearer {}",
+        "path_pattern": null,
+        "path_replacement": null,
+        "query_param_name": null,
+        "proxy": null,
+        "env_var": null,
+        "endpoint_rules": [],
+        "endpoint_policy": null,
+        "tls_ca": null,
+        "tls_client_cert": null,
+        "tls_client_key": null,
+        "aws_auth": null,
+        "spiffe": null,
+        "rate_limit": null
+      },
+      "mcp_github": {
+        "upstream": "https://api.githubcopilot.com/mcp/",
+        "credential_key": "mcp_github",
+        "redeem_phantoms": [],
+        "auth": null,
+        "inject_mode": "header",
+        "inject_header": "Authorization",
+        "credential_format": "Bearer {}",
+        "path_pattern": null,
+        "path_replacement": null,
+        "query_param_name": null,
+        "proxy": null,
+        "env_var": null,
+        "endpoint_rules": [],
+        "endpoint_policy": null,
+        "tls_ca": null,
+        "tls_client_cert": null,
+        "tls_client_key": null,
+        "aws_auth": null,
+        "spiffe": null,
+        "rate_limit": null
+      },
+      "mcp_context7": {
+        "upstream": "https://context7.com/api",
+        "credential_key": "mcp_context7",
+        "redeem_phantoms": [],
+        "auth": null,
+        "inject_mode": "header",
+        "inject_header": "Authorization",
+        "credential_format": "Bearer {}",
+        "path_pattern": null,
+        "path_replacement": null,
+        "query_param_name": null,
+        "proxy": null,
+        "env_var": null,
+        "endpoint_rules": [],
+        "endpoint_policy": null,
+        "tls_ca": null,
+        "tls_client_cert": null,
+        "tls_client_key": null,
+        "aws_auth": null,
+        "spiffe": null,
+        "rate_limit": null
+      },
+      "opencode_go": {
+        "upstream": "https://opencode.ai/zen/v1",
+        "credential_key": "opencode_go",
+        "redeem_phantoms": [],
+        "auth": null,
+        "inject_mode": "header",
+        "inject_header": "Authorization",
+        "credential_format": "Bearer {}",
+        "path_pattern": null,
+        "path_replacement": null,
+        "query_param_name": null,
+        "proxy": null,
+        "env_var": null,
+        "endpoint_rules": [],
+        "endpoint_policy": null,
+        "tls_ca": null,
+        "tls_client_cert": null,
+        "tls_client_key": null,
+        "aws_auth": null,
+        "spiffe": null,
+        "rate_limit": null
+      }
+    },
+    "tls_intercept": null,
+    "upstream_proxy": null,
+    "upstream_bypass": [],
+    "approval_backends": {},
+    "approval_defaults": null
+  },
+  "diagnostics": {
+    "suppress_system_services": [],
+    "redaction": {
+      "extra_env_vars": []
+    },
+    "network_denial_audit": {}
+  },
+  "linux": {
+    "af_unix_mediation": "pathname",
+    "sandbox_policy": null
+  },
+  "env_credentials": {},
+  "credential_capture": {},
+  "credential_providers": {},
+  "credential_routes": [],
+  "workdir": {
+    "access": "readwrite"
+  },
+  "hooks": {},
+  "session_hooks": {},
+  "rollback": {
+    "exclude_patterns": [],
+    "exclude_globs": []
+  },
+  "skipdirs": [],
+  "packs": [],
+  "command_args": [],
+  "unsafe_macos_seatbelt_rules": []
+}

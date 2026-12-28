@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "name": "podman"
+  },
+  "environment": {
+    "set_vars": {
+      "CONTAINER_HOST": "unix://$XDG_RUNTIME_DIR/podman/podman.sock",
+      "PODMAN_COMPOSE_WARNING_LOGS": "false",
+      "REGISTRY_AUTH_FILE": "$XDG_CONFIG_HOME/containers/auth.json"
+    }
+  },
+  "filesystem": {
+    "read": [
+      "/etc/containers",
+      "~/.config/containers"
+    ],
+    "allow": [
+      "/run/user/$UID/libpod/tmp"
+    ]
+  }
+}

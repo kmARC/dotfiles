@@ -1,0 +1,33 @@
+{
+  "extends": [
+    "podman",
+    "chromium",
+    "impeccable-live"
+  ],
+  "meta": {
+    "name": "boomerang",
+    "description": "Project profile for boomerang worktrees"
+  },
+  "filesystem": {
+    "allow": [
+      "../boomerang/"
+    ]
+  },
+  "network": {
+    "allow_domain": [
+      "api.appzi.io",
+      "app.appzi.io",
+      "boomerang.ai",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "www.google.com",
+      "www.gstatic.com"
+    ],
+    "open_port_range": [
+      [
+        3000,
+        3099
+      ]
+    ]
+  }
+}

@@ -7,6 +7,9 @@ duration = 100
 [env]
 # TERM = "xterm-256color"
 
+[font]
+size=9.13
+
 [font.normal]
 family = "Fira Code"
 style = "Medium"
@@ -16,9 +19,9 @@ y = 0
 
 [keyboard]
 bindings = [
-{ mods = "Command",   key = "Enter", action = "ToggleFullscreen" },
-{ mods = "Command", key = "N",     action = "CreateNewWindow" },
-{ mods = "Alt",     key = "]",     chars = "\u00dd" },
+  { mods = "Command", key = "Enter", action = "ToggleFullscreen" },
+  { mods = "Command", key = "N",     action = "CreateNewWindow" },
+  { mods = "Alt",     key = "]",     chars = "\u00dd" },
 ]
 
 

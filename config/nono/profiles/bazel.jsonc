@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "name": "bazel"
+  },
+  "filesystem": {
+    "read": [
+      "~/.bazelrc"
+    ]
+  }
+}

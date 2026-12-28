@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "name": "chromium"
+  },
+  "filesystem": {
+    "allow": [
+      "~/.config/chromium"
+    ]
+  }
+}

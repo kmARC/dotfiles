@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "name": "impeccable-live",
+    "description": "Pi with access to the Impeccable engine cache and loopback ports for live mode"
+  },
+  "filesystem": {
+    "allow": [
+      "~/.impeccable"
+    ]
+  },
+  "network": {
+    "open_port": [
+      8400,
+      8000,
+      8080,
+      3000,
+      4173,
+      5173
+    ]
+  }
+}

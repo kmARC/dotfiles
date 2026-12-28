@@ -1,0 +1,17 @@
+#!/bin/sh
+# Print the current desktop color scheme: "dark" or "light".
+# Single source of truth for the KDE / GNOME / macOS detection logic.
+
+scheme_is_dark() {
+  grep -qi dark
+}
+
+if [ "$(uname -s)" = Darwin ]; then
+  defaults read -g AppleInterfaceStyle 2>/dev/null | scheme_is_dark
+elif command -v kreadconfig6 >/dev/null 2>&1; then
+  kreadconfig6 --file kdeglobals --group General --key ColorScheme | scheme_is_dark
+elif command -v gsettings >/dev/null 2>&1; then
+  gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | scheme_is_dark
+else
+  false
+fi && echo dark || echo light

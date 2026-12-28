@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "name": "pi-web-access",
+    "description": "web search/fetch provider domains and curator for pi-web-access"
+  },
+  "network": {
+    "listen_port": [
+      0
+    ],
+    "allow_domain": [
+      "mcp.exa.ai",
+      "api.exa.ai",
+      "r.jina.ai",
+      "s.jina.ai",
+      "html.duckduckgo.com"
+    ]
+  }
+}

@@ -9,8 +9,27 @@ repos:
             config/weechat/relay.conf|
             config/weechat/sec.conf
           )$
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.12.0
+    hooks:
+      - id: shellcheck
+        args: [--severity=warning]
   - repo: local
     hooks:
+      - id: vimrc-smoke-source
+        name: Vimrc smoke source
+        language: system
+        # Sourcing vimrc headlessly emits pre-existing plugin/runtime errors, so
+        # only fail on errors raised while sourcing vim/vimrc itself (syntax).
+        entry: >-
+          bash -c 'log=$(mktemp "${TMPDIR:-/tmp}/vimrc-smoke.XXXXXX");
+          vim -N -Nu NONE -es -V1"$log" -c "set rtp^=$PWD/vim"
+          -c "source vim/vimrc" -c "qa!" >/dev/null 2>&1;
+          fail=$(grep -E "^[[:space:]]*Error detected while processing .*vim/vimrc:$" "$log");
+          rm -f "$log";
+          if [ -n "$fail" ]; then echo "$fail" >&2; exit 1; fi' --
+        files: ^vim/vimrc$
+        pass_filenames: false
       - id: fail-on-username
         name: Detect username / profile hardcoded
         language: system

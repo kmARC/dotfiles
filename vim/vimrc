@@ -26,7 +26,6 @@ Plug 'will133/vim-dirdiff'          , {'on': 'DirDiff'}
 Plug 'ojroques/vim-oscyank'         , {'on': 'OSCYankRegister'}
 " --- AI ---
 if environ()->get("VIM_DISABLE_AI", '0') == '0'
-  Plug 'Exafunction/windsurf.vim'
   Plug 'madox2/vim-ai'
 endif
 "--- Editing ---
@@ -208,6 +207,9 @@ endfunction
 
 "--- coc adapter ---
 if s:lsp_provider == 'coc'
+  " Opt-in: load coc but don't start the service until :CocStart is invoked
+  let g:coc_start_at_startup = 0
+
   " Register language servers from shared definitions
   for [name, cfg] in items(s:lsp_servers)
     if executable(cfg['command'])
@@ -368,9 +370,7 @@ function! s:SetupMavenMap()
 endfunction
 
 function! ChangeColorScheme()
-  if has('macunix') && system('defaults read -g AppleInterfaceStyle') =~? '^Dark'
-\ || $XDG_CURRENT_DESKTOP == "KDE" && system('kreadconfig6 --file kdeglobals --group General --key ColorScheme') =~? 'Dark'
-\ || system('gsettings get org.gnome.desktop.interface gtk-theme') =~? 'Dark'
+  if trim(system('system-theme')) ==# 'dark'
     set background=dark
   else
     set background=light
@@ -555,7 +555,7 @@ let g:UltiSnipsSnippetsDir = s:vim_dir . '/UltiSnips'
 let g:ale_detail_to_floating_preview=0
 let g:ale_disable_lsp = 1
 let g:ale_fix_on_save = 1
-let g:ale_linters_ignore = ['clangtidy', 'cc', 'flake8']
+let g:ale_linters_ignore = ['clangtidy', 'cc', 'flake8', 'languagetool']
 " -- ALE language-dependent
 let g:ale_fixers = {} " {{{
 let g:ale_fixers['bzl'] = ['buildifier']
@@ -843,11 +843,12 @@ augroup filetypes
     \ | match ErrorMsg '\s\+$'
 
   autocmd FileType markdown
-    \   nnoremap <buffer> <F6> :LivedownToggle<CR>
+    \   nnoremap <buffer> <F6> :MarkdownPreviewToggle<CR>
     \ | nnoremap <buffer> <F8> :Toc<CR><C-w>L<C-w>50<bar>:setlocal winfixwidth<CR>
     \ | setlocal spell
     \ | call s:indent(4)
     \ | setlocal textwidth=100 formatprg=par\ -jw100
+    \ | setlocal conceallevel=2
     \ | autocmd BufWritePost <buffer> normal! mM
 
   autocmd FileType netrw

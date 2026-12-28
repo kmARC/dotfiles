@@ -31,11 +31,6 @@ __pycache__
 # vim
 /.vim-lsp-settings/
 
-# Aider
-.aider*
-!.aider.model.settings.yml
-!.aider.conf.yml
-
 # PI
 .mcp.json
 .pi/

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "name": "git"
+  },
+  "filesystem": {
+    "read": [
+      "~/.config/git"
+    ],
+    "read_file": [
+      "~/.config/git/config.Linux",
+      "~/.config/git/config.local",
+      "~/.local/share/gnupg/pubring.kbx",
+      "~/.local/share/gnupg/trustdb.gpg",
+      "~/.local/share/gnupg/gpg.conf"
+    ],
+    "unix_socket": [
+      // Needs exact path, doesn't accept wildcard
+      // gpgconf --list-dir agent-socket
+      "/run/user/$UID/gnupg/d.83y5yneij57qdcrxgdpk437d/S.gpg-agent"
+    ]
+  }
+}

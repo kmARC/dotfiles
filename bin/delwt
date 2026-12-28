@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Tear down a git worktree created by `wt`:
+#   1. Clean up docker-compose resources (volumes + network, even when
+#      the stack is not running).
+#   2. Force-remove the git worktree.
+#   3. Delete the local branch.
+#   4. Delete the remote branch ($USER-$branch).
+#   5. Show a prominent message and ask before killing the tmux window.
+#
+# Usage: delwt [<branch>]
+#
+# If <branch> is given, the worktree is resolved as ../<prefix>-<branch>
+# (same prefix convention as `wt`).  If omitted, the current directory
+# must be inside the worktree to delete.
+
+set -euo pipefail
+
+branch="${1:-}"
+
+if [ -n "$branch" ]; then
+    # Resolve worktree from branch name – same convention as `wt`.
+    prefix=$(basename "$(readlink -f .)" | cut -d- -f1)
+    worktree_dir="$(readlink -f ..)/${prefix}-${branch}"
+    pushd "$(readlink -f ..)/${prefix}"
+else
+    # No arg given — treat cwd as the worktree.
+    worktree_dir="$(readlink -f .)"
+    branch=$(git -C "$worktree_dir" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+    if [ -z "$branch" ]; then
+        echo "Error: not inside a git worktree and no branch specified" >&2
+        exit 1
+    fi
+fi
+
+# Validate the worktree directory exists.
+if [ ! -d "$worktree_dir" ]; then
+    echo "Error: worktree directory not found: $worktree_dir" >&2
+    exit 1
+fi
+
+# ------------------------------------------------------------------
+# 1. Clean up docker-compose resources (volumes + network, even when
+#    the stack is not running).
+# ------------------------------------------------------------------
+compose_files=(docker-compose.yml docker-compose.yaml compose.yml compose.yaml)
+for f in "${compose_files[@]}"; do
+    if [ -f "$worktree_dir/$f" ]; then
+        echo "=== Cleaning docker-compose resources in $(basename "$worktree_dir") ==="
+        if command -v docker &>/dev/null; then
+            (cd "$worktree_dir" && docker compose down -v --remove-orphans 2>/dev/null || true)
+        fi
+        break
+    fi
+done
+
+# Echo a warning if the worktree is not owned by the current user.
+sudo chown $USER:$USER -R "$worktree_dir"
+
+# ------------------------------------------------------------------
+# 2. Force-remove the git worktree.
+# ------------------------------------------------------------------
+echo "=== Force-removing worktree $(basename "$worktree_dir") ==="
+if ! git worktree remove --force "$worktree_dir" 2>/dev/null; then
+    # git worktree remove can fail when submodules or custom gitdirs are
+    # involved.  Fall back to pruning and manual removal.
+    echo "    (git worktree remove failed; pruning and removing manually)" >&2
+    git worktree prune 2>/dev/null || true
+    rm -rf "$worktree_dir"
+fi
+
+
+# ------------------------------------------------------------------
+# 3. Delete the local branch.
+# ------------------------------------------------------------------
+if git show-ref --verify --quiet "refs/heads/$branch" 2>/dev/null; then
+    read -r -p "Delete local branch '$branch'? [y/N] " reply
+    if [[ "$reply" =~ ^[yY] ]]; then
+        git branch -D "$branch" && echo "Local branch '$branch' deleted."
+    fi
+else
+    echo "Local branch '$branch' does not exist; skipping."
+fi
+
+# ------------------------------------------------------------------
+# 4. Delete the remote branch ($USER-$branch).
+# ------------------------------------------------------------------
+remote_branch="${USER}-${branch}"
+if git ls-remote --exit-code --heads origin "$remote_branch" &>/dev/null; then
+    read -r -p "Delete remote branch 'origin/$remote_branch'? [y/N] " reply
+    if [[ "$reply" =~ ^[yY] ]]; then
+        git push origin --delete "$remote_branch" && echo "Remote branch '$remote_branch' deleted."
+    fi
+else
+    echo "Remote branch 'origin/$remote_branch' does not exist; skipping."
+fi
+
+# ------------------------------------------------------------------
+# 5. Prominent confirmation before killing the tmux window.
+# ------------------------------------------------------------------
+cat <<'EOF'
+
+╔══════════════════════════════════════════════════════════════════════╗
+║                                                                    ║
+║          🪟  Worktree cleaned.  Tmux window is still open.         ║
+║                                                                    ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+EOF
+
+read -r -p "Kill tmux window '$branch'? [y/N] " reply
+if [[ "$reply" =~ ^[yY] ]]; then
+    if tmux kill-window -t "$branch" 2>/dev/null; then
+        echo "Window '$branch' killed."
+    else
+        echo "Window '$branch' not found or already gone."
+    fi
+fi

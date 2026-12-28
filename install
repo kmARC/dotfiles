@@ -2,6 +2,8 @@
 
 set -e
 
+# Glob is intentional
+# shellcheck disable=SC1090
 source config/environment.d/*
 
 CONFIG="install.conf.yaml"

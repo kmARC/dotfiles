@@ -14,7 +14,7 @@ PKGs
 echo "OK? "
 read -r
 
-yay -Syu $(PKGs | cut -d' ' -f1)
+PKGs | cut -d' ' -f1 | xargs -r yay -Syu
 
 NEW=$(PKGs)
 
